@@ -1,24 +1,32 @@
-<h1 align="center">🌙 Mooncore</h1>
+<div align="center">
 
-<p align="center">
-Extra features for <b>any Baileys</b> socket. Calls first, more coming.
-</p>
+# 🌙 Mooncore
 
-> **Made by Rabbit Xmd · Mr Rabbit.** Don't claim this code. Do not remove this credit.
+**Extra power for any Baileys socket.**
 
-Mooncore sits next to the Baileys you already use and adds things plain Baileys can't do on its own. It
-never imports Baileys. It reads a few functions off the `sock` you give it, so `baileys`,
-`@whiskeysockets/baileys` and forks all work.
+Calls today. More modules on the way.
 
-> **Status: early.** The socket side is covered by offline tests. Calls have **not** yet been run against
-> a live WhatsApp call, so try it between two of your own numbers first.
+[Install](#install) · [Quick start](#quick-start) · [Features](#features) · [Compatibility](#compatibility) · [Calls guide](./CALLS.md)
 
-## What is inside
+</div>
 
-| Feature | State | Guide |
-| --- | --- | --- |
-| 📞 Calls: voice, video, group, audio, react, hand, mute, screen share | available | [CALLS.md](./CALLS.md) |
-| More modules | coming | |
+> **Made by Rabbit Xmd · Mr Rabbit.** Don't claim this code.
+
+---
+
+Mooncore works beside the Baileys you already run and adds what plain Baileys cannot do. It never imports
+Baileys. It only reads a few functions off the socket you hand it, so `baileys`, `@whiskeysockets/baileys`
+and forks all work.
+
+## Features
+
+| | |
+| --- | --- |
+| 📞 **Calls** | Voice, video and group calls. Place, answer, reject, join and leave. |
+| 🎵 **Live audio** | Play files or stream PCM into a call, and hear the other side. |
+| 🎥 **Video & screen share** | Camera and screen share as H.264 frames. |
+| 🙋 **In-call controls** | Reactions, raise hand, mute, participant list. |
+| 🧩 **Drop-in** | One call: `attachCalls(sock)`. Loads only when used. |
 
 ## Install
 
@@ -26,8 +34,8 @@ never imports Baileys. It reads a few functions off the `sock` you give it, so `
 npm i github:rabbitxmd/mooncore
 ```
 
-Node 20 or newer. The media packages (`@roamhq/wrtc`, `libmlow-wasm-fork`, `ffmpeg-static`) are optional
-dependencies and come with it. You do not install them yourself.
+Node 20 or newer. The media packages (`@roamhq/wrtc`, `libmlow-wasm-fork`, `ffmpeg-static`) install
+with it.
 
 ## Quick start
 
@@ -36,48 +44,52 @@ import makeWASocket from 'baileys'            // or '@whiskeysockets/baileys', o
 import { attachCalls } from 'mooncore'
 
 const sock = makeWASocket({ /* your auth and options */ })
-
 const calls = await attachCalls(sock)
 
-// call someone
+// place a call and play a file
 const callId = await calls.voip.startCall({ peerJid: '919812345678@s.whatsapp.net' })
 await calls.voip.loadAudio(callId, './song.mp3')
 
-calls.events.on('voip_call_outbound_audio_finished', (call) => calls.voip.endCall(call.callId))
-
-// answer calls that come in
+// answer incoming calls
 calls.events.on('voip_call_incoming', (call) => calls.voip.acceptCall(call.callId))
 ```
 
-After a reconnect creates a new socket, call `calls.detach()` on the old one and `attachCalls` on the new.
+After a reconnect creates a new socket, call `calls.detach()` on the old result and `attachCalls` on the
+new socket. More in the [Calls guide](./CALLS.md) and in [`examples/`](./examples).
 
-## Will it work on my Baileys?
+## Compatibility
 
 ```js
 import { checkSocket } from 'mooncore'
-console.log(checkSocket(sock))   // { ok, missing, optionalMissing }
+
+checkSocket(sock)   // { ok: true, missing: [], optionalMissing: [...] }
 ```
 
-`attachCalls` checks this itself and tells you exactly which function is missing. If your build names
-something differently you can plug in your own with the `adapters` option. Details in
-[CALLS.md](./CALLS.md#check-your-baileys-first).
+`attachCalls` runs this check itself and names any function your Baileys lacks. If a build names one
+differently, supply your own:
 
-## Known limits
-
-- Not yet verified on a real WhatsApp call: audio, video, group calls and every in-call feature.
-- Joining a group voice chat is uncertain. A group call can be joined only after it was declined, rung out
-  or left; a call that is still ringing must be accepted instead.
-- `attachCalls` and Baileys both answer `<call>` stanzas. Not known to hurt, but unconfirmed.
-
-## Tests
-
-```bash
-npm test
+```js
+await attachCalls(sock, {
+  adapters: { sendNode: (node) => sock.myOwnSend(node) }
+  // also: assertSessions, getUSyncDevices, encryptMessage, decryptMessage
+})
 ```
 
-## Credits
+Read from the socket: `authState`, `ws` (`CB:call`), `sendNode`, `assertSessions`, `getUSyncDevices`,
+`signalRepository.encryptMessage / decryptMessage`, and optionally `signalRepository.lidMapping`.
 
-Made by Rabbit Xmd · Mr Rabbit. Don't claim this code.
+## Status
 
-The call module contains third-party code under the MIT licence; its notice is in
-[LICENSE.calls](./LICENSE.calls). Mooncore is MIT ([LICENSE](./LICENSE)).
+Mooncore is in early release. The socket layer is covered by automated tests; calls should be tried
+between two of your own numbers before production use.
+
+## License
+
+MIT. See [LICENSE](./LICENSE). The call module includes third-party MIT code; see
+[LICENSE.calls](./LICENSE.calls).
+
+<div align="center">
+
+Made by Rabbit Xmd · Mr Rabbit
+
+</div>

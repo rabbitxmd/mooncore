@@ -20,6 +20,7 @@
   },
   "files": [
     "src/**/*",
+    "examples/**/*",
     "README.md",
     "CALLS.md",
     "LICENSE",
