@@ -1,12 +1,12 @@
 <div align="center">
 
-# 🌙 Mooncore
+<img src="./assets/logo.png" alt="Mooncore — Powered by RabbitXMD" width="640">
 
 **Extra power for any Baileys socket.**
 
 Calls today. More modules on the way.
 
-[Install](#install) · [Quick start](#quick-start) · [Features](#features) · [Compatibility](#compatibility) · [Calls guide](./CALLS.md)
+[Install](#install) · [Quick start](#quick-start) · [Features](#features) · [Recommended Baileys](#recommended-baileys) · [Compatibility](#compatibility) · [Calls guide](./CALLS.md)
 
 </div>
 
@@ -27,6 +27,37 @@ and forks all work.
 | 🎥 **Video & screen share** | Camera and screen share as H.264 frames. |
 | 🙋 **In-call controls** | Reactions, raise hand, mute, participant list. |
 | 🧩 **Drop-in** | One call: `attachCalls(sock)`. Loads only when used. |
+| 🛡️ **Safe by design** | Checks your socket first and names exactly what is missing. |
+| 🔌 **Adapters** | Plug in your own functions when a Baileys build names them differently. |
+| 📦 **Zero setup** | Media packages install with it. No extra steps. |
+
+## Recommended Baileys
+
+Mooncore runs on any Baileys, but it is built and tuned for
+**[RabbitXMD Baileys](https://github.com/rabbitxmd/baileys)**, the Baileys distribution from the same
+maintainer. Use the two together for the smoothest setup.
+
+| | RabbitXMD Baileys | Mooncore |
+| --- | --- | --- |
+| Role | The WhatsApp socket and protocol layer | Extra modules on top of any socket |
+| Install | `npm i github:rabbitxmd/baileys` | `npm i github:rabbitxmd/mooncore` |
+| Works alone | Yes | Needs a Baileys socket |
+
+```bash
+npm i github:rabbitxmd/baileys
+npm i github:rabbitxmd/mooncore
+```
+
+```js
+import makeWASocket from '@whiskeysockets/baileys'   // resolves to RabbitXMD Baileys when installed from the repo above
+import { attachCalls } from 'mooncore'
+
+const sock = makeWASocket({ /* your auth and options */ })
+const calls = await attachCalls(sock)
+```
+
+> `@whiskeysockets/baileys` is the import name RabbitXMD Baileys keeps so existing bots work without
+> edits. Install it from the repository URL above, not from the npm registry.
 
 ## Install
 
@@ -78,6 +109,30 @@ await attachCalls(sock, {
 Read from the socket: `authState`, `ws` (`CB:call`), `sendNode`, `assertSessions`, `getUSyncDevices`,
 `signalRepository.encryptMessage / decryptMessage`, and optionally `signalRepository.lidMapping`.
 
+## Roadmap
+
+Mooncore grows one module at a time, each as a plain add-on that needs nothing from Baileys beyond the
+socket.
+
+- [x] Calls: voice, video, group, audio, screen share
+- [ ] More modules, announced here as they land
+
+## FAQ
+
+**Do I have to use RabbitXMD Baileys?**
+No. Any Baileys with the functions listed under [Compatibility](#compatibility) works. RabbitXMD Baileys is
+the recommended pairing.
+
+**Does it change my Baileys?**
+No. Mooncore only adds listeners and reads functions from the socket. Remove `attachCalls` and nothing
+is left behind.
+
+**Does it slow down startup?**
+No. The call module loads the first time you call `attachCalls`.
+
+**What happens after a reconnect?**
+Call `detach()` on the old result and `attachCalls` on the new socket.
+
 ## Status
 
 Mooncore is in early release. The socket layer is covered by automated tests; calls should be tried
@@ -89,6 +144,8 @@ MIT. See [LICENSE](./LICENSE). The call module includes third-party MIT code; se
 [LICENSE.calls](./LICENSE.calls).
 
 <div align="center">
+
+Dream · Create · Explore
 
 Made by Rabbit Xmd · Mr Rabbit
 

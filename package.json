@@ -21,6 +21,7 @@
   "files": [
     "src/**/*",
     "examples/**/*",
+    "assets/**/*",
     "README.md",
     "CALLS.md",
     "LICENSE",
