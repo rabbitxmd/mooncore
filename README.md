@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="./assets/logo.png" alt="Mooncore — Powered by RabbitXMD" width="640">
+<img src="./assets/logo.png" alt="Mooncore — Powered by RabbitXMD" width="360">
 
-**Extra power for any Baileys socket.**
+**Calls for any Baileys socket.**
 
-Calls today. More modules on the way.
+WhatsApp calls, done right: voice, video, group, live audio and screen share.
 
-[Install](#install) · [Quick start](#quick-start) · [Features](#features) · [Recommended Baileys](#recommended-baileys) · [Compatibility](#compatibility) · [Calls guide](./CALLS.md)
+[Install](#install) · [Quick start](#quick-start) · [Features](#features) · [Usage](#what-you-can-do) · [Recommended Baileys](#recommended-baileys) · [Compatibility](#compatibility) · [Calls guide](./CALLS.md) · [FAQ](#faq)
 
 </div>
 
@@ -14,7 +14,7 @@ Calls today. More modules on the way.
 
 ---
 
-Mooncore works beside the Baileys you already run and adds what plain Baileys cannot do. It never imports
+Mooncore adds WhatsApp calling to the Baileys you already run. It never imports
 Baileys. It only reads a few functions off the socket you hand it, so `baileys`, `@whiskeysockets/baileys`
 and forks all work.
 
@@ -31,6 +31,28 @@ and forks all work.
 | 🔌 **Adapters** | Plug in your own functions when a Baileys build names them differently. |
 | 📦 **Zero setup** | Media packages install with it. No extra steps. |
 
+## What you can do
+
+| Task | Call |
+| --- | --- |
+| Place a call | `calls.voip.startCall({ peerJid })` |
+| Place a video call | `calls.voip.startCall({ peerJid, isVideo: true })` |
+| Ring a group | `calls.voip.startCall({ groupJid, participants })` |
+| Answer or reject | `acceptCall(id)` · `rejectCall(id)` |
+| Play audio | `loadAudio(id, file)` · `feedLiveAudio(id, pcm)` |
+| React, hand, mute | `sendReaction` · `setHandRaised` · `setMute` |
+| Join or leave a group call | `joinCall(id)` · `leaveCall(id)` |
+| Share a screen | `setScreenShare(id, true)` + `feedLiveVideo` |
+
+Every method and event is listed in the [Calls guide](./CALLS.md).
+
+## How it works
+
+1. `attachCalls(sock)` checks the socket and hooks the `CB:call` stanza.
+2. Call signalling, encryption keys and media are handled inside Mooncore, using your socket's own
+   session and encryption functions.
+3. You get `calls.voip` to control calls and `calls.events` to react to them.
+
 ## Recommended Baileys
 
 Mooncore runs on any Baileys, but it is built and tuned for
@@ -39,7 +61,7 @@ maintainer. Use the two together for the smoothest setup.
 
 | | RabbitXMD Baileys | Mooncore |
 | --- | --- | --- |
-| Role | The WhatsApp socket and protocol layer | Extra modules on top of any socket |
+| Role | The WhatsApp socket and protocol layer | Calling on top of any socket |
 | Install | `npm i github:rabbitxmd/baileys` | `npm i github:rabbitxmd/mooncore` |
 | Works alone | Yes | Needs a Baileys socket |
 
@@ -109,14 +131,6 @@ await attachCalls(sock, {
 Read from the socket: `authState`, `ws` (`CB:call`), `sendNode`, `assertSessions`, `getUSyncDevices`,
 `signalRepository.encryptMessage / decryptMessage`, and optionally `signalRepository.lidMapping`.
 
-## Roadmap
-
-Mooncore grows one module at a time, each as a plain add-on that needs nothing from Baileys beyond the
-socket.
-
-- [x] Calls: voice, video, group, audio, screen share
-- [ ] More modules, announced here as they land
-
 ## FAQ
 
 **Do I have to use RabbitXMD Baileys?**
@@ -135,8 +149,8 @@ Call `detach()` on the old result and `attachCalls` on the new socket.
 
 ## Status
 
-Mooncore is in early release. The socket layer is covered by automated tests; calls should be tried
-between two of your own numbers before production use.
+Early release. The socket layer is covered by automated tests. Try calls between two of your own numbers
+before using them in production.
 
 ## License
 

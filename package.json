@@ -1,7 +1,7 @@
 {
   "name": "mooncore",
   "version": "0.1.0",
-  "description": "Mooncore: extra features for any Baileys socket. Calls first (voice, video, group, audio, screen share).",
+  "description": "Mooncore: WhatsApp calls for any Baileys socket. Voice, video, group calls, live audio and screen share.",
   "main": "src/index.js",
   "types": "src/index.d.ts",
   "type": "module",
