@@ -1,0 +1,48 @@
+{
+  "name": "mooncore",
+  "version": "0.1.0",
+  "description": "Mooncore: extra features for any Baileys socket. Calls first (voice, video, group, audio, screen share).",
+  "main": "src/index.js",
+  "types": "src/index.d.ts",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "files": [
+    "src/**/*",
+    "README.md",
+    "CALLS.md",
+    "LICENSE",
+    "LICENSE.calls"
+  ],
+  "keywords": [
+    "baileys",
+    "whatsapp",
+    "whatsapp-calls",
+    "voip",
+    "bot",
+    "mooncore"
+  ],
+  "author": "Rabbit Xmd (Mr Rabbit)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rabbitxmd/mooncore.git"
+  },
+  "homepage": "https://github.com/rabbitxmd/mooncore#readme",
+  "optionalDependencies": {
+    "@roamhq/wrtc": ">=0.10.0",
+    "libmlow-wasm-fork": "^0.2.0",
+    "ffmpeg-static": "^5.2.0"
+  }
+}
