@@ -247,7 +247,7 @@ await calls.voip.setScreenShare(callId, false)
 ```
 
 A ready helper that turns an image or video file into access units and paces them is in
-[`examples/screen-share.js`](./examples/screen-share.js). To share a live desktop, feed `feedLiveVideo`
+[`examples/screen-share.js`](../examples/screen-share.js). To share a live desktop, feed `feedLiveVideo`
 from your own capture source the same way.
 
 `feedLiveVideo` returns the number of RTP packets sent. `0` means video is not active yet or is waiting
