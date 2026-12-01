@@ -32,3 +32,15 @@ export const attachCalls = async (sock, options = {}) => {
 
 /** The call module's enums and classes (CallState, EndCallReason, CallMediaType, ...). */
 export const loadCalls = () => import('./calls/index.js');
+
+/**
+ * Makes the bot answer calls and talk with callers through an AI voice service.
+ * `calls` is the result of `attachCalls(sock)`.
+ */
+export const attachVoiceAgent = async (calls, options = {}) => {
+    const { attachVoiceAgent: attach } = await import('./agent/index.js');
+    return attach(calls, options);
+};
+
+/** Audio helpers and the Gemini Live client, for building your own agent. */
+export const loadAgent = () => import('./agent/index.js');

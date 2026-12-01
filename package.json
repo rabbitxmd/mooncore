@@ -24,6 +24,7 @@
     "assets/**/*",
     "README.md",
     "CALLS.md",
+    "AGENT.md",
     "LICENSE",
     "LICENSE.calls"
   ],

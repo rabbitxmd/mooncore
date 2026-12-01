@@ -164,3 +164,7 @@ Dream · Create · Explore
 Made by Rabbit Xmd · Mr Rabbit
 
 </div>
+
+## Voice Agent
+
+Answer calls with an AI assistant that talks to the caller, takes messages and reports back. See [AGENT.md](AGENT.md).
