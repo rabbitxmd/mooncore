@@ -44,7 +44,7 @@ const agent = await attachVoiceAgent(calls, {
 ## Notes
 
 - Audio is 16 kHz in the call, 24 kHz from the service; Mooncore converts between them.
-- Calls need the optional audio packages from [CALLS.md](CALLS.md).
+- Calls need the optional audio packages from [Calls guide](CALLS.md).
 - Model ids and limits belong to the service and may change; set `model` if yours differs.
 - This is new: try it on a test number first.
 

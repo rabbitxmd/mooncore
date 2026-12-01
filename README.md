@@ -2,11 +2,11 @@
 
 <img src="./assets/logo.png" alt="Mooncore — Powered by RabbitXMD" width="360">
 
-**Calls for any Baileys socket.**
+**Calls and AI voice agents for any Baileys socket.**
 
-WhatsApp calls, done right: voice, video, group, live audio and screen share.
+WhatsApp calls, done right: voice, video, group, live audio, screen share, and an assistant that talks to your callers.
 
-[Install](#install) · [Quick start](#quick-start) · [Features](#features) · [Usage](#what-you-can-do) · [Recommended Baileys](#recommended-baileys) · [Compatibility](#compatibility) · [Calls guide](./CALLS.md) · [FAQ](#faq)
+[Install](#install) · [Quick start](#quick-start) · [Features](#features) · [Usage](#what-you-can-do) · [Recommended Baileys](#recommended-baileys) · [Compatibility](#compatibility) · [Calls guide](./docs/CALLS.md) · [Voice agent](./docs/AGENT.md) · [Add to your bot](./docs/BOT.md) · [FAQ](#faq)
 
 </div>
 
@@ -26,10 +26,27 @@ and forks all work.
 | 🎵 **Live audio** | Play files or stream PCM into a call, and hear the other side. |
 | 🎥 **Video & screen share** | Camera and screen share as H.264 frames. |
 | 🙋 **In-call controls** | Reactions, raise hand, mute, participant list. |
+| 🤖 **Voice agent** | An AI assistant answers calls, talks, takes messages and reports back. |
 | 🧩 **Drop-in** | One call: `attachCalls(sock)`. Loads only when used. |
 | 🛡️ **Safe by design** | Checks your socket first and names exactly what is missing. |
 | 🔌 **Adapters** | Plug in your own functions when a Baileys build names them differently. |
 | 📦 **Zero setup** | Media packages install with it. No extra steps. |
+
+## Voice agent
+
+```js
+import { attachCalls, attachVoiceAgent } from 'mooncore'
+
+const calls = await attachCalls(sock)
+await attachVoiceAgent(calls, {
+  apiKey: process.env.GEMINI_API_KEY,
+  instruction: 'You answer for Rabbit. Be brief, take a message.',
+  onMessage: ({ callerName, message }) => console.log(callerName, message)
+})
+```
+
+It answers private voice calls, greets the caller, talks in real time, saves messages and hangs up when
+the conversation is over. Details in the [Voice agent guide](./docs/AGENT.md).
 
 ## What you can do
 
@@ -44,7 +61,7 @@ and forks all work.
 | Join or leave a group call | `joinCall(id)` · `leaveCall(id)` |
 | Share a screen | `setScreenShare(id, true)` + `feedLiveVideo` |
 
-Every method and event is listed in the [Calls guide](./CALLS.md).
+Every method and event is listed in the [Calls guide](./docs/CALLS.md).
 
 ## How it works
 
@@ -90,6 +107,10 @@ npm i github:rabbitxmd/mooncore
 Node 20 or newer. The media packages (`@roamhq/wrtc`, `libmlow-wasm-fork`, `ffmpeg-static`) install
 with it.
 
+## Add it to your bot
+
+See [Add to your bot](./docs/BOT.md) for the three steps, or start from the files in [`examples/`](./examples).
+
 ## Quick start
 
 ```js
@@ -108,7 +129,7 @@ calls.events.on('voip_call_incoming', (call) => calls.voip.acceptCall(call.callI
 ```
 
 After a reconnect creates a new socket, call `calls.detach()` on the old result and `attachCalls` on the
-new socket. More in the [Calls guide](./CALLS.md) and in [`examples/`](./examples).
+new socket. More in the [Calls guide](./docs/CALLS.md) and in [`examples/`](./examples).
 
 ## Compatibility
 
@@ -149,8 +170,8 @@ Call `detach()` on the old result and `attachCalls` on the new socket.
 
 ## Status
 
-Early release. The socket layer is covered by automated tests. Try calls between two of your own numbers
-before using them in production.
+Version 0.2. Socket checks, call signalling and the voice agent are covered by automated tests. Calls and
+the voice agent run on live WhatsApp audio, so try them on your own numbers first.
 
 ## License
 
@@ -164,7 +185,3 @@ Dream · Create · Explore
 Made by Rabbit Xmd · Mr Rabbit
 
 </div>
-
-## Voice Agent
-
-Answer calls with an AI assistant that talks to the caller, takes messages and reports back. See [AGENT.md](AGENT.md).

@@ -1,7 +1,7 @@
 {
   "name": "mooncore",
-  "version": "0.1.0",
-  "description": "Mooncore: WhatsApp calls for any Baileys socket. Voice, video, group calls, live audio and screen share.",
+  "version": "0.2.0",
+  "description": "Mooncore: WhatsApp calls and an AI voice agent for any Baileys socket.",
   "main": "src/index.js",
   "types": "src/index.d.ts",
   "type": "module",
@@ -23,8 +23,7 @@
     "examples/**/*",
     "assets/**/*",
     "README.md",
-    "CALLS.md",
-    "AGENT.md",
+    "docs/**/*",
     "LICENSE",
     "LICENSE.calls"
   ],
