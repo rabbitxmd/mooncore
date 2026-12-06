@@ -4,18 +4,18 @@
 
 <br>
 
-[![version](https://img.shields.io/badge/version-0.2.0-111111?style=flat-square)](./package.json)
+[![version](https://img.shields.io/badge/version-0.3.0-111111?style=flat-square)](./package.json)
 [![node](https://img.shields.io/badge/node-%E2%89%A5%2020-111111?style=flat-square)](#install)
 [![license](https://img.shields.io/badge/license-MIT-111111?style=flat-square)](./LICENSE)
 [![baileys](https://img.shields.io/badge/works%20with-any%20Baileys-111111?style=flat-square)](#recommended-baileys)
 
-[**Install**](#install) &nbsp;·&nbsp; [**Quick start**](#quick-start) &nbsp;·&nbsp; [**Voice agent**](./docs/AGENT.md) &nbsp;·&nbsp; [**Calls guide**](./docs/CALLS.md) &nbsp;·&nbsp; [**Add to your bot**](./docs/BOT.md)
+[**Install**](#install) &nbsp;·&nbsp; [**Quick start**](#quick-start) &nbsp;·&nbsp; [**Voice agent**](./docs/AGENT.md) &nbsp;·&nbsp; [**Calls guide**](./docs/CALLS.md) &nbsp;·&nbsp; [**Buttons**](./docs/BUTTONS.md) &nbsp;·&nbsp; [**Add to your bot**](./docs/BOT.md)
 
 </div>
 
 <br>
 
-Mooncore adds WhatsApp calling to the Baileys you already run. It never imports Baileys. It only reads a
+Mooncore adds WhatsApp calling, an AI voice agent, and button and list messages to the Baileys you already run. It never imports Baileys. It only reads a
 few functions off the socket you give it, so `baileys`, `@whiskeysockets/baileys` and forks all work.
 
 <img src="./assets/features.png" alt="Features" width="100%">
@@ -66,6 +66,20 @@ await attachVoiceAgent(calls, {
 
 It greets the caller, talks in real time, saves messages and hangs up when the conversation ends.
 Options and tools are in the [Voice agent guide](./docs/AGENT.md).
+
+## Buttons and lists
+
+Works on plain Baileys too. Mooncore adds the `biz` node WhatsApp needs, which stock Baileys leaves out.
+
+```js
+import { attachKit } from 'mooncore'
+
+attachKit(sock)
+await sock.sendButtons(jid, { text: 'Choose one', buttons: [{ id: 'yes', text: 'Yes' }, { url: 'https://example.com', text: 'Site' }] })
+await sock.sendList(jid, { text: 'Menu', button: 'Open', sections: [{ title: 'Plans', rows: ['Basic', 'Pro'] }] })
+```
+
+Details, reply reading and the client rules are in the [Buttons guide](./docs/BUTTONS.md).
 
 ## Common tasks
 

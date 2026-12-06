@@ -1,10 +1,11 @@
 // Made by Rabbit Xmd · Mr Rabbit. Don't claim this code.
 //
-// Mooncore: extra features for any Baileys socket. Today: calls.
+// Mooncore: extra features for any Baileys socket. Today: calls, a voice agent, buttons and lists.
 
 import { adaptSocket, checkSocket } from './socket.js';
 
 export { checkSocket };
+export { attachKit, buildButtons, buildList, checkButtons, getBizNode, getButtonReply, needsBizNode, toNativeButton } from './kit/index.js';
 
 /**
  * Adds WhatsApp calls to a Baileys socket (voice, video, group calls, audio, screen share).
