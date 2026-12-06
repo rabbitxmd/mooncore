@@ -23,7 +23,6 @@
     "examples/**/*",
     "assets/**/*",
     "README.md",
-    "docs/**/*",
     "LICENSE",
     "LICENSE.calls"
   ],

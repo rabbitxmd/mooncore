@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { createResampler, float32ToInt16, int16ToFloat32, rms } from '../src/agent/audio.js';
-import { connectGeminiLive } from '../src/agent/gemini-live.js';
-import { attachVoiceAgent } from '../src/agent/voice-agent.js';
+import { createResampler, float32ToInt16, int16ToFloat32, rms } from '../src/Agent/audio.js';
+import { connectGeminiLive } from '../src/Agent/gemini-live.js';
+import { attachVoiceAgent } from '../src/Agent/voice-agent.js';
 
 const sine = (freq, rate, n) => Float32Array.from({ length: n }, (_, i) => 0.5 * Math.sin((2 * Math.PI * freq * i) / rate));
 

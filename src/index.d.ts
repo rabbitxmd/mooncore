@@ -1,8 +1,8 @@
-import type { AttachCallsOptions, BaileysCalls } from './calls/index.js';
-import type { SocketAdapters, SocketCheck } from './socket.js';
+import type { AttachCallsOptions, BaileysCalls } from './Calls/index.js';
+import type { SocketAdapters, SocketCheck } from './Socket/compat.js';
 
-export type { SocketAdapters, SocketCheck } from './socket.js';
-export type { AttachCallsOptions, BaileysCalls, PinoLike, BaileysSocketLike, BaileysNode } from './calls/index.js';
+export type { SocketAdapters, SocketCheck } from './Socket/compat.js';
+export type { AttachCallsOptions, BaileysCalls, PinoLike, BaileysSocketLike, BaileysNode } from './Calls/index.js';
 
 export interface MooncoreCallOptions extends AttachCallsOptions {
     /** Your own versions of socket functions that your Baileys build names differently. */
@@ -11,7 +11,7 @@ export interface MooncoreCallOptions extends AttachCallsOptions {
 
 export declare function checkSocket(sock: unknown, adapters?: SocketAdapters): SocketCheck;
 export declare function attachCalls(sock: any, options?: MooncoreCallOptions): Promise<BaileysCalls>;
-export declare function loadCalls(): Promise<typeof import('./calls/index.js')>;
+export declare function loadCalls(): Promise<typeof import('./Calls/index.js')>;
 
 export interface VoiceAgentOptions {
     apiKey?: string;
@@ -34,7 +34,7 @@ export interface VoiceAgent {
     stop(): void;
 }
 export declare function attachVoiceAgent(calls: BaileysCalls, options?: VoiceAgentOptions): Promise<VoiceAgent>;
-export declare function loadAgent(): Promise<typeof import('./agent/index.js')>;
+export declare function loadAgent(): Promise<typeof import('./Agent/index.js')>;
 
 export type NativeButton =
     | string

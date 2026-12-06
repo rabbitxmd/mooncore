@@ -4,9 +4,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { attachCalls } from '../src/calls/index.js';
-import { proto } from '../src/calls/compat/proto.js';
-import { writeRandomPadMax16 } from '../src/calls/compat/index.js';
+import { attachCalls } from '../src/Calls/index.js';
+import { proto } from '../src/Calls/compat/proto.js';
+import { writeRandomPadMax16 } from '../src/Calls/compat/index.js';
 
 const ME = '911111111111:5@s.whatsapp.net';
 const PEER = '922222222222:3@s.whatsapp.net';

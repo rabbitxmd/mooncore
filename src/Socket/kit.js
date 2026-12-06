@@ -3,11 +3,11 @@
 // Mooncore kit: extra message features for any Baileys socket. Today: buttons and lists.
 
 import { randomBytes } from 'node:crypto';
-import { getBizNode, needsBizNode } from './biz.js';
-import { buildButtons, buildList, getButtonReply, messageContext } from './buttons.js';
+import { getBizNode, needsBizNode } from '../Utils/biz.js';
+import { buildButtons, buildList, getButtonReply, messageContext } from '../Utils/buttons.js';
 
-export { getBizNode, needsBizNode } from './biz.js';
-export { buildButtons, buildList, checkButtons, getButtonReply, toNativeButton, BUTTON_LIMIT, WEB_SUPPORTED_FLOWS } from './buttons.js';
+export { getBizNode, needsBizNode } from '../Utils/biz.js';
+export { buildButtons, buildList, checkButtons, getButtonReply, toNativeButton, BUTTON_LIMIT, WEB_SUPPORTED_FLOWS } from '../Utils/buttons.js';
 
 const newMessageId = () => '3EB0' + randomBytes(18).toString('hex').toUpperCase();
 
