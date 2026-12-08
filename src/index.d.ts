@@ -80,3 +80,8 @@ export declare function toNativeButton(button: NativeButton): { name: string; bu
 export declare function getButtonReply(message: any): ButtonReply | null;
 export declare function getBizNode(message: any): { tag: string; attrs: Record<string, string>; content?: any[] };
 export declare function needsBizNode(message: any): boolean;
+
+// Stickers
+export { attachStickers, type StickerKit } from './Socket/sticker.js';
+export { makeSticker, setFfmpegPath, STICKER_TYPES, type MakeStickerOptions, type MadeSticker, type StickerInput, type StickerType } from './Utils/sticker-formatter.js';
+export { buildStickerExif, embedWebpExif, extractStickerMetadata, type StickerMetadataOptions, type StickerPackMetadata } from './Utils/sticker-metadata.js';
