@@ -143,6 +143,24 @@ yourself. `getBizNode(message)` returns the `biz` node for it.
 Image, video or document headers (they need media upload), carousels, and the older `buttonsMessage` and
 `listMessage` types, which current WhatsApp clients mostly ignore.
 
+## Stickers
+
+`attachStickers(sock)` adds `sendSticker` and `sendSoundSticker` to the socket. Stickers are made from an
+image, GIF, video or SVG, with the pack name, author, emojis and a 1 MB size limit embedded.
+
+```js
+import { attachStickers } from 'mooncore';
+
+attachStickers(sock);
+await sock.sendSticker(jid, './cat.mp4', { pack: 'My Pack', author: 'Me', type: 'crop' });
+await sock.sendSoundSticker(jid, './dance.gif', { audio: './bruh.mp3', pack: 'My Pack' });
+```
+
+- `makeSticker(input, options)` returns `{ sticker, isAnimated, width, height }` if you want to send it yourself.
+- Types: `default`, `crop`, `full` (uses `background`), `circle`, `rounded`.
+- Needs `sharp` for images, and ffmpeg for videos (`FFMPEG_PATH`, or `setFfmpegPath()`).
+- Sound stickers need a Baileys build that supports `audioSticker`.
+
 ## Calls
 
 Voice, video and group calls for any Baileys socket.
