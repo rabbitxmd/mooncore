@@ -13,7 +13,8 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "test": "node --test \"test/*.test.js\""
+    "test": "node --test \"test/*.test.js\"",
+    "bench:mlow": "node scripts/bench-mlow.mjs"
   },
   "engines": {
     "node": ">=20.0.0"
