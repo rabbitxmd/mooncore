@@ -2,7 +2,8 @@ import { performance } from 'node:perf_hooks';
 import { createNoopLogger } from '../../compat/index.js';
 import { toError } from '../../compat/util.js';
 import { DEFAULT_AUDIO_CONFIG } from '../types.js';
-import { decodeAudioFile } from './audio-file.js';
+import { resolveFfmpeg } from './audio-file.js';
+import { openAudioStream } from './audio-stream.js';
 const EXT_FEED_PAUSE_FRACTION = 0.12;
 const EXT_FEED_RESUME_FRACTION = 0.06;
 /**
@@ -19,6 +20,9 @@ export class WaAudioEngine {
     now;
     audioSender = null;
     audioBuffer = null;
+    /** A file being played: read ahead in a small bounded buffer instead of decoded whole. */
+    audioStream = null;
+    streamUnderruns = 0;
     audioPosition = 0;
     audioFinished = false;
     onAudioFinished = null;
@@ -84,6 +88,7 @@ export class WaAudioEngine {
         this.extSkipCount = 0;
         this.extDropCount = 0;
         if (enabled) {
+            this.closeStream();
             this.audioBuffer = new Float32Array(this.extMaxBuffer);
             this.audioPosition = 0;
             this.liveWritePos = 0;
@@ -147,16 +152,77 @@ export class WaAudioEngine {
             resumeMs: Math.round(EXT_FEED_RESUME_FRACTION * 1000)
         };
     }
+    /**
+     * Opens a file for playback. Only a couple of seconds are decoded ahead, so a long file costs
+     * the same memory as a short one. Failures that show at the start (missing file, no ffmpeg,
+     * unreadable audio) reject here, as they did when the whole file was decoded up front.
+     */
     async loadAudioFile(audioPath) {
         this.logger.debug('loading audio file', { audioPath });
-        this.audioBuffer = await decodeAudioFile(audioPath, this.sampleRate);
+        this.closeStream();
+        const ffmpegBin = await resolveFfmpeg(audioPath);
+        const stream = await openAudioStream(audioPath, {
+            sampleRate: this.sampleRate,
+            chunkSamples: this.captureChunkSize,
+            ffmpegBin
+        });
+        try {
+            await stream.ready();
+        }
+        catch (err) {
+            stream.close();
+            throw err;
+        }
+        this.audioStream = stream;
+        this.audioBuffer = null;
         this.audioPosition = 0;
         this.audioFinished = false;
-        const duration = this.audioBuffer.length / this.sampleRate;
-        this.logger.debug('audio file loaded', {
-            samples: this.audioBuffer.length,
-            durationSec: duration
-        });
+        this.streamUnderruns = 0;
+        this.logger.debug('audio file opened for streaming', { chunkSamples: this.captureChunkSize });
+    }
+    closeStream() {
+        const stream = this.audioStream;
+        this.audioStream = null;
+        stream?.close();
+    }
+    /** The file ended or failed: play silence from here and tell the call once. */
+    finishStream() {
+        this.audioFinished = true;
+        this.closeStream();
+        this.logger.debug('audio playback finished, sending silence');
+        if (this.onAudioFinished) {
+            const cb = this.onAudioFinished;
+            setTimeout(() => cb(), 0);
+        }
+    }
+    /** Next capture chunk from the streamed file; silence while the read-ahead is empty. */
+    nextStreamChunk() {
+        let frame;
+        try {
+            frame = this.audioStream.pull(this.captureChunkBuffer);
+        }
+        catch (err) {
+            this.logger.debug('audio stream failed, ending playback', { message: toError(err).message });
+            this.finishStream();
+            return this.silenceChunkBuffer;
+        }
+        if (frame === null) {
+            this.streamUnderruns++;
+            if (this.streamUnderruns <= 5 || this.streamUnderruns % 100 === 0) {
+                this.logger.debug('audio stream underrun, sending silence', { underruns: this.streamUnderruns });
+            }
+            return this.silenceChunkBuffer;
+        }
+        if (frame === undefined) {
+            this.finishStream();
+            return this.silenceChunkBuffer;
+        }
+        this.audioPosition += this.captureChunkSize;
+        // The last frame is zero-padded by the stream, so the file is done once it is handed over.
+        if (this.audioStream.finished) {
+            this.finishStream();
+        }
+        return frame;
     }
     /** Where playback pulls decoded audio from: fills the buffer, returns the real samples. */
     setPlayoutSource(source) {
@@ -254,7 +320,10 @@ export class WaAudioEngine {
         }
         else {
             this.audioPosition = 0;
-            if (this.audioBuffer) {
+            if (this.audioStream) {
+                this.logger.debug('starting capture with streamed audio');
+            }
+            else if (this.audioBuffer) {
                 const durationSec = this.audioBuffer.length / this.sampleRate;
                 this.logger.debug('starting capture with loaded audio', { durationSec });
             }
@@ -296,7 +365,7 @@ export class WaAudioEngine {
             }
             this.sendCaptured(this.getNextChunk(), capturedAtMs);
             if (++this.captureChunks % 500 === 0) {
-                if (this.audioBuffer) {
+                if (this.audioBuffer || this.audioStream) {
                     const positionSec = this.audioPosition / this.sampleRate;
                     this.logger.trace('capture chunk', { chunks: this.captureChunks, positionSec });
                 }
@@ -330,13 +399,17 @@ export class WaAudioEngine {
             this.captureInterval = null;
         }
     }
-    /** Stops both clocks and releases the loaded audio, which can run to hundreds of MB. */
+    /** Stops both clocks and releases the audio source (a streamed file's ffmpeg, or the live ring). */
     stop() {
         this.stopPlayback();
         this.stopCapture();
+        this.closeStream();
         this.audioBuffer = null;
     }
     getNextChunk() {
+        if (!this.externalMode && this.audioStream) {
+            return this.nextStreamChunk();
+        }
         if (!this.audioBuffer) {
             return this.silenceChunkBuffer;
         }

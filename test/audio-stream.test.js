@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openAudioStream } from '../src/Calls/core/media/audio-stream.js';
@@ -86,4 +86,46 @@ test('rejects when the ffmpeg binary is missing', async () => {
 
 test('rejects invalid options', async () => {
     await assert.rejects(openAudioStream('x.wav', { chunkSamples: 0 }), RangeError);
+});
+
+test('a short read in mid-stream never pads a frame with zeros', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'audio-stream-'));
+    try {
+        // A stand-in for ffmpeg that ignores its arguments and writes a counting ramp of 16-bit
+        // samples in odd-sized pieces (1 000 samples, not a multiple of the 960-sample frame) with gaps.
+        const fake = join(dir, 'fake-ffmpeg.mjs');
+        writeFileSync(fake, [
+            '#!/usr/bin/env node',
+            'let next = 1;',
+            'const total = 5000;',
+            'const send = () => {',
+            '  if (next > total) process.exit(0);',
+            '  const n = Math.min(1000, total - next + 1);',
+            '  const b = Buffer.alloc(n * 2);',
+            '  for (let i = 0; i < n; i++) b.writeInt16LE(next + i, i * 2);',
+            '  next += n;',
+            '  process.stdout.write(b, () => setTimeout(send, 15));',
+            '};',
+            'send();'
+        ].join('\n'));
+        chmodSync(fake, 0o755);
+        const stream = await openAudioStream('ignored', { sampleRate: 16_000, chunkSamples: 960, ffmpegBin: fake });
+        const seen = [];
+        for (let guard = 0; guard < 5000; guard++) {
+            const out = stream.pull();
+            if (out === undefined) break;
+            if (out === null) {
+                await new Promise((resolve) => setTimeout(resolve, 5));
+                continue;
+            }
+            for (let i = 0; i < out.length; i++) seen.push(Math.round(out[i] * 32768));
+        }
+        assert.equal(seen.length, 6 * 960, '5 000 samples make 6 frames, the last one padded');
+        for (let i = 0; i < 5000; i++) assert.equal(seen[i], i + 1, `sample ${i} is where it was written`);
+        assert.ok(seen.slice(5000).every((v) => v === 0), 'only the tail of the last frame is zero');
+        stream.close();
+    }
+    finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
 });

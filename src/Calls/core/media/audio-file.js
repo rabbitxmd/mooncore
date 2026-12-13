@@ -31,8 +31,8 @@ async function hasFfmpeg(bin) {
     }
     return available;
 }
-/** Decodes an audio file to mono float PCM at `sampleRate` through ffmpeg. */
-export async function decodeAudioFile(audioPath, sampleRate) {
+/** Checks the file exists and returns an ffmpeg binary that runs (PATH first, then ffmpeg-static). */
+export async function resolveFfmpeg(audioPath) {
     try {
         await access(audioPath);
     }
@@ -46,6 +46,11 @@ export async function decodeAudioFile(audioPath, sampleRate) {
         }
         ffmpegBin = bundled;
     }
+    return ffmpegBin;
+}
+/** Decodes an audio file to mono float PCM at `sampleRate` through ffmpeg. */
+export async function decodeAudioFile(audioPath, sampleRate) {
+    await resolveFfmpeg(audioPath);
     const pcmData = await decodeWithFFmpeg(audioPath, sampleRate);
     return int16ToFloat32(pcmData);
 }

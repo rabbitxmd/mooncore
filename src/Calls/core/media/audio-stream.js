@@ -116,12 +116,19 @@ export async function openAudioStream(path, options = {}) {
         chunkSamples,
         /**
          * Synchronously fills `out` (default: a reused frame) with the next samples, zero-padding the
-         * last frame. Returns `null` when nothing is buffered, so the caller can play silence until `ready()` resolves.
+         * last frame. Returns `null` when a whole frame is not buffered yet, so the caller can play silence until `ready()` resolves.
          * The returned array is reused: copy it if you keep it past the next call.
          */
         pull(out = frame) {
             if (closed) return null;
             if (failure) throw failure;
+            // Wait for a whole frame, so a short read in mid-stream never inserts a gap of zeros.
+            // Only the last frame of a file is padded. The wait is capped at the buffer size so an
+            // oversized `out` cannot wait for more than the buffer ever holds.
+            const needBytes = Math.min(out.length * 2, maxBufferedBytes);
+            if (queuedBytes < needBytes && !ended) {
+                return null;
+            }
             const filled = take(out, out.length);
             if (filled === 0) {
                 return ended ? undefined : null;
