@@ -28,7 +28,7 @@ few functions off the socket you give it, so `baileys`, `@whiskeysockets/baileys
 npm i github:rabbitxmd/mooncore
 ```
 
-Node 20 or newer. The media packages (`@roamhq/wrtc`, `libmlow-wasm-fork`, `ffmpeg-static`) install with it.
+Node 20 or newer. The media packages (`@roamhq/wrtc`, `libmlow-wasm-fork`, `ffmpeg-static`, `node-datachannel`) install with it.
 
 ## Quick start
 
@@ -542,13 +542,6 @@ Made by Rabbit Xmd · Mr Rabbit. Don't claim this code.
 Every method and event is in the [Calls](#calls).
 
 ## Call links, invites and ring
-
-A second call API, based on `baileys-voip` (MIT, see [NOTICE](./src/voip/NOTICE.md)). It adds call links,
-inviting and ringing people, and waiting-room controls. It needs `node-datachannel` for the media relay.
-
-```bash
-npm i node-datachannel
-```
 
 ```js
 import { createCallManager } from 'mooncore'
