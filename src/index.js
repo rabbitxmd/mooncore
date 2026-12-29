@@ -3,6 +3,7 @@
 // Mooncore: extra features for any Baileys socket. Today: calls, a voice agent, buttons, lists and stickers.
 
 import { adaptSocket, checkSocket } from './Socket/compat.js';
+import { createCallSession } from './Calls/session.js';
 
 export { checkSocket };
 export { attachKit, buildButtons, buildList, checkButtons, getBizNode, getButtonReply, needsBizNode, toNativeButton } from './Socket/kit.js';
@@ -41,6 +42,12 @@ export const attachCalls = async (sock, options = {}) => {
     const { attachCalls: attach } = await import('./Calls/index.js');
     return attach(view, rest);
 };
+
+/**
+ * Calls that survive reconnects. Set up listeners and the voice agent once, then call
+ * `calls.use(sock)` for every new socket. Takes the same options as `attachCalls`.
+ */
+export const createCalls = (options = {}) => createCallSession(attachCalls, options);
 
 /** The call module's enums and classes (CallState, EndCallReason, CallMediaType, ...). */
 export const loadCalls = () => import('./Calls/index.js');

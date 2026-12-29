@@ -618,6 +618,29 @@ and `participants`.
 | `manager` | `incoming`, `missed`, `endedElsewhere`, `groupCallNotice`, `error` |
 | `call` | `stateChange`, `rosterUpdate`, `participantJoin`, `participantLeave`, `handRaised`, `reaction`, `screenShare`, `waitingRoom`, `videoUpgradeRequest`, `peerVideo`, `error` |
 
+### Stay connected across reconnects
+
+`createCalls()` gives one handle that outlives the socket. Set up your listeners and the voice agent once,
+then call `calls.use(sock)` right after every `makeWASocket`. Calls attach when the connection opens and
+detach when it closes. Live calls end with the socket and are reported on `voip_call_ended`.
+
+```js
+import { createCalls, attachVoiceAgent } from 'mooncore'
+
+const calls = createCalls()                  // takes the attachCalls options
+calls.events.on('voip_call_incoming', (call) => console.log('incoming', call.callId))
+await attachVoiceAgent(calls, { apiKey: process.env.GEMINI_API_KEY })
+
+function start() {
+  const sock = makeWASocket({ /* your auth and options */ })
+  calls.use(sock)
+  // call start() again from your own reconnect logic
+}
+```
+
+`calls.connected` says whether calls are ready, and `ready` fires on `calls.events` each time they are.
+`calls.voip` methods throw while disconnected.
+
 ### One API for both engines
 
 `attachCalls(sock, { engine: 'wasm' })` runs calls on `baileys-voip` but keeps the `calls.voip` methods and

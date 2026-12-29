@@ -13,6 +13,15 @@ export interface MooncoreCallOptions extends AttachCallsOptions {
 
 export declare function checkSocket(sock: unknown, adapters?: SocketAdapters): SocketCheck;
 export declare function attachCalls(sock: any, options?: MooncoreCallOptions): Promise<BaileysCalls>;
+export interface CallSession {
+    voip: BaileysCalls['voip'];
+    events: BaileysCalls['events'];
+    readonly connected: boolean;
+    /** Call once for every socket you create. */
+    use(sock: any): void;
+    detach(): void;
+}
+export declare function createCalls(options?: MooncoreCallOptions): CallSession;
 export declare function loadCalls(): Promise<typeof import('./Calls/index.js')>;
 
 export interface VoiceAgentOptions {
