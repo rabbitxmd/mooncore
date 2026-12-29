@@ -17,18 +17,18 @@ export { buildStickerExif, embedWebpExif, extractStickerMetadata } from './Utils
  * Call it once per socket. After a reconnect with a new socket, call `detach()` on the old result and
  * `attachCalls` again on the new socket.
  *
- * `engine: 'wasm'` runs the calls on baileys-voip instead, which adds call links, invite and ring. It
- * needs `node-datachannel`. Use one engine per socket.
+ * Call links, invite and ring are on the same `calls.voip`; they need `node-datachannel`, loaded only
+ * when first used.
  *
  * Throws a clear error, before touching anything, when the socket lacks something the call module needs.
  */
 export const attachCalls = async (sock, options = {}) => {
-    const { adapters, engine = 'native', ...rest } = options;
+    const { adapters, engine, dialRelay, createManager, ...rest } = options;
     if (engine === 'wasm') {
         const { attachWasmCalls } = await import('./Calls/wasm/attach.js');
-        return attachWasmCalls(sock, rest);
+        return attachWasmCalls(sock, { dialRelay, createManager });
     }
-    if (engine !== 'native') throw new Error(`mooncore: unknown call engine '${engine}' (use 'native' or 'wasm')`);
+    if (engine !== undefined && engine !== 'native') throw new Error(`mooncore: unknown call engine '${engine}' (use 'native' or 'wasm')`);
     const view = adaptSocket(sock, adapters);
     const report = checkSocket(view);
     if (!report.ok) {
@@ -40,7 +40,15 @@ export const attachCalls = async (sock, options = {}) => {
     }
     // Loaded on first use, so a bot that never calls attachCalls pays nothing at startup.
     const { attachCalls: attach } = await import('./Calls/index.js');
-    return attach(view, rest);
+    if (engine === 'native') return attach(view, rest);
+    const { attachUnifiedCalls } = await import('./Calls/unified.js');
+    return attachUnifiedCalls(view, {
+        attachNative: (socket) => attach(socket, rest),
+        attachSide: async (socket) => {
+            const { attachWasmCalls } = await import('./Calls/wasm/attach.js');
+            return attachWasmCalls(socket, { dialRelay, createManager });
+        }
+    });
 };
 
 /**

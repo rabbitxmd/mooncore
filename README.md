@@ -543,7 +543,8 @@ Every method and event is in the [Calls](#calls).
 
 ## Call links, invites and ring (`mooncore/voip`)
 
-A second call API, based on `baileys-voip` (MIT, see [NOTICE](./src/voip/NOTICE.md)). It adds call links,
+You normally do not need this: `calls.voip` already covers links, invite and ring (see
+[Everything in one place](#everything-in-one-place)). This is the lower level API, based on `baileys-voip` (MIT, see [NOTICE](./src/voip/NOTICE.md)). It adds call links,
 inviting and ringing people, and waiting-room controls. It needs `node-datachannel` for the media relay.
 
 ```bash
@@ -641,31 +642,27 @@ function start() {
 `calls.connected` says whether calls are ready, and `ready` fires on `calls.events` each time they are.
 `calls.voip` methods throw while disconnected.
 
-### One API for both engines
+### Everything in one place
 
-`attachCalls(sock, { engine: 'wasm' })` runs calls on `baileys-voip` but keeps the `calls.voip` methods and
-`voip_call_*` events, so the voice agent works too. Install `node-datachannel`, and `baileys` must be
-importable under that name. Use **one engine per socket**.
+Call links, invite and ring are on the same `calls.voip` as everything else. You do not pick anything.
 
 ```js
-const calls = await attachCalls(sock, { engine: 'wasm' })
+const calls = createCalls()                                   // or await attachCalls(sock)
 
-const callId = await calls.voip.startCall({ peerJid: jid })
-await calls.voip.loadAudio(callId, './song.mp3')          // ffmpeg on PATH, or FFMPEG_PATH
-await calls.voip.invite(callId, otherJid)
-
+await calls.voip.startCall({ peerJid: jid })                  // normal call
 const link = await calls.voip.createCallLink('audio')
 await calls.voip.joinCallLink(link.url)
+
+const id = await calls.voip.startCall({ peerJid: jid, invitable: true })
+await calls.voip.invite(id, otherJid)                         // add someone
+await calls.voip.ring(id, otherJid)                           // ring them again
 ```
 
-| Only with `wasm` | Only with the native engine |
-| :-- | :-- |
-| `invite`, `ring` | `joinCall` |
-| `createCallLink`, `previewCallLink`, `joinCallLink` | `requestParticipantMute` |
-| `setApprovalRequired`, `admit`, `deny` | `feedLiveVideo`, video upgrade request, reject and cancel |
-
-On `wasm`, reactions work on group calls only, `maxConcurrentCalls` is not applied, and
-`calls.voip.getEngineCall(callId)` returns the underlying call for video.
+- Links, invite and ring need `node-datachannel`, and `baileys` importable under that name.
+- `invite`, `ring`, `admit` and `deny` work on calls from `joinCallLink` or `startCall({ invitable: true })`,
+  not on incoming or normal calls.
+- On those calls `joinCall`, participant mute requests and `feedLiveVideo` are not available.
+- They play audio with ffmpeg on PATH, or at `FFMPEG_PATH`.
 
 ## Bot command menu
 
