@@ -234,6 +234,38 @@ calls.events.on('voip_call_inbound_audio', ({ call, pcm }) => {
 })
 ```
 
+### Call info and participants
+
+`calls.voip.getCalls()` lists tracked calls, `calls.voip.getCall(callId)` returns one or `null`.
+Every call object has:
+
+| Field | Meaning |
+| :-- | :-- |
+| `callId`, `peerJid`, `callCreator`, `callerPn` | Call id and who is on the other side |
+| `direction` | `incoming` or `outgoing` |
+| `mediaType` | `audio` or `video` |
+| `isGroupCall`, `groupJid`, `joinable` | Group call details |
+| `isRinging`, `isActive`, `isEnded` | Quick state checks |
+| `createdAt` | When the call was tracked |
+| `stateData.state` | `initiating`, `ringing`, `incoming_ringing`, `connecting`, `active`, `on_hold`, `ended` |
+| `stateData.connectedAt`, `endedAt`, `durationSecs`, `endReason` | Timing and how it ended |
+| `stateData.audioMuted`, `peerAudioMuted`, `videoOff`, `handRaised`, `screenSharing` | Current controls |
+| `raisedHands` | Devices with a hand up |
+| `groupComposition.participants` | Group roster: `jid`, `devices`, `state` |
+| `participantMedia` | Per device: `audioMuted`, `video`, `screenShare`, `receiving` |
+
+**How many are in the call** (group calls; a 1:1 call has no roster):
+
+```js
+const call = calls.voip.getCall(callId)
+const roster = call?.groupComposition?.participants ?? []
+const connected = roster.filter((p) => p.state === 'connected')   // includes you, if listed
+console.log(connected.length, connected.map((p) => p.jid))
+```
+
+The roster also lists people who are not connected, such as `invited`, `rejected` or `timedout`,
+so filter by `state` before counting.
+
 ### Group calls
 
 Ring a group. Participants must be **LIDs** (`...@lid`), and you leave yourself out:
@@ -538,6 +570,53 @@ await call.hangup()
 
 manager.on('incoming', (incoming) => incoming.accept())  // or incoming.reject()
 ```
+
+### Call info, status and participants
+
+`manager.active` holds calls in progress and `manager.ringing` holds calls ringing on this device
+(both are maps by call id). `manager.get(callId)` returns one call.
+
+| On a call | Meaning |
+| :-- | :-- |
+| `id`, `peer`, `creator`, `direction` | Who and which way |
+| `kind`, `isGroup` | `direct` or `group` |
+| `status` | `offering`, `ringing`, `waiting`, `connecting`, `active`, `ended` |
+| `state.endReason` | Set when ended: `by` is `local`, `peer`, `media` or `connection` |
+| `muted`, `videoEnabled`, `videoStates` | Current media |
+| `participants` | Connected members of a group call, you included. Empty on a 1:1 call |
+| `groupState` | Full roster, waiting room, raised hands, screen shares |
+| `waitingRoom` | Waiting room of a call link |
+| `stats()` | Media counters |
+
+```js
+console.log(call.participants.length, call.participants.map((p) => p.jid))
+const everyone = call.groupState?.snapshot?.participants ?? []   // also invited, ringing, ...
+
+call.on('participantJoin', (p) => console.log('joined', p.jid))
+call.on('participantLeave', (p) => console.log('left', p.jid))
+call.on('stateChange', (before, after) => console.log(before.status, '->', after.status))
+```
+
+An incoming call has `id`, `from`, `caller`, `callerPn`, `name`, `isVideo`, `isGroup`, `groupJid`
+and `participants`.
+
+### More controls
+
+| Call method | What it does |
+| :-- | :-- |
+| `setMuted(true)` | Mute yourself |
+| `startVideo()` / `stopVideo()` / `resumeVideo()` | Your camera |
+| `acceptVideo()` | Accept a video upgrade request |
+| `startScreenShare()` / `stopScreenShare()` | Mark your video as a screen share |
+| `setApprovalRequired(true)` | Call link: turn on the waiting room |
+| `admit(jid)` / `deny(jid)` | Call link: let someone in or turn them away |
+
+### Events
+
+| On | Events |
+| :-- | :-- |
+| `manager` | `incoming`, `missed`, `endedElsewhere`, `groupCallNotice`, `error` |
+| `call` | `stateChange`, `rosterUpdate`, `participantJoin`, `participantLeave`, `handRaised`, `reaction`, `screenShare`, `waitingRoom`, `videoUpgradeRequest`, `peerVideo`, `error` |
 
 ## Bot command menu
 
