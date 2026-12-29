@@ -48,3 +48,24 @@ export const attachVoiceAgent = async (calls, options = {}) => {
 
 /** Audio helpers and the Gemini Live client, for building your own agent. */
 export const loadAgent = () => import('./Agent/index.js');
+
+// Call links, invite and ring (baileys-voip).
+export { Call, CallStatus } from './voip/dist/call.js';
+export { CallReceiver, SpeakingMap } from './voip/dist/receiver.js';
+export { AudioPlayer, AudioPlayerStatus, createAudioPlayer } from './voip/dist/player.js';
+export { AudioResource, createAudioResource, StreamType } from './voip/dist/resource.js';
+export { createVideoFileWriter, createVideoResource, VIDEO_CLOCK_RATE, VIDEO_CODEC, VideoResource, VideoStreamType } from './voip/dist/video.js';
+export { createVideoPlayer, VideoPlayer, VideoPlayerStatus } from './voip/dist/video-player.js';
+export { VideoReceiver } from './voip/dist/video-receiver.js';
+export { AnnexBSplitter, joinNalUnits, NalUnitType, nalType, splitAccessUnits, splitNalUnits, spsCodec } from './voip/dist/annexb.js';
+export { entersState } from './voip/dist/util.js';
+export { FRAME_MS, FRAME_SAMPLES, SAMPLE_RATE } from './voip/dist/audio.js';
+export { createNodeDatachannelDialer } from './voip/dist/relay/node.js';
+export { createBrowserDatachannelDialer } from './voip/dist/relay/browser.js';
+export { createUdpDialer } from './voip/dist/relay/udp.js';
+
+/**
+ * The call manager for call links, invite and ring. Loaded on first use, because it needs `baileys`
+ * and `node-datachannel`, which the rest of Mooncore does not.
+ */
+export const createCallManager = async (sock, options) => (await import('./voip/dist/manager.js')).createCallManager(sock, options);

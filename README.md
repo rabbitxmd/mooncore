@@ -541,7 +541,7 @@ Made by Rabbit Xmd · Mr Rabbit. Don't claim this code.
 
 Every method and event is in the [Calls](#calls).
 
-## Call links, invites and ring (`mooncore/voip`)
+## Call links, invites and ring
 
 A second call API, based on `baileys-voip` (MIT, see [NOTICE](./src/voip/NOTICE.md)). It adds call links,
 inviting and ringing people, and waiting-room controls. It needs `node-datachannel` for the media relay.
@@ -551,9 +551,9 @@ npm i node-datachannel
 ```
 
 ```js
-import { createCallManager } from 'mooncore/voip'
+import { createCallManager } from 'mooncore'
 
-const manager = createCallManager(sock)
+const manager = await createCallManager(sock)
 
 const call = await manager.place(jid)                  // { video: true } for video
 await manager.placeGroupCall(groupJid)                 // rings every member

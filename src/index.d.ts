@@ -85,3 +85,23 @@ export declare function needsBizNode(message: any): boolean;
 export { attachStickers, type StickerKit } from './Socket/sticker.js';
 export { makeSticker, setFfmpegPath, STICKER_TYPES, type MakeStickerOptions, type MadeSticker, type StickerInput, type StickerType } from './Utils/sticker-formatter.js';
 export { buildStickerExif, embedWebpExif, extractStickerMetadata, type StickerMetadataOptions, type StickerPackMetadata } from './Utils/sticker-metadata.js';
+
+// Call links, invite and ring (baileys-voip)
+export { Call, CallStatus, type CallKind, type CallReaction, type CallState, type CallEndReason, type CallStats, type VideoOptions } from './voip/dist/call.js';
+export type { CallEngineEvent, CallLink, CallLinkPreview, CallMedia, GroupCallDevice, GroupCallParticipant, GroupCallRoster, GroupCallState, ScreenShareState, VideoState, WaitingRoom, WaitingRoomUser } from './voip/dist/wire.js';
+export { CallReceiver, SpeakingMap, type EndBehavior } from './voip/dist/receiver.js';
+export { AudioPlayer, AudioPlayerStatus, createAudioPlayer, type AudioPlayerState, type CreateAudioPlayerOptions } from './voip/dist/player.js';
+export { AudioResource, createAudioResource, StreamType, type CreateAudioResourceOptions } from './voip/dist/resource.js';
+export { createVideoFileWriter, createVideoResource, VIDEO_CLOCK_RATE, VIDEO_CODEC, VideoResource, VideoStreamType, type CreateVideoResourceOptions, type VideoFileWriter, type VideoFileWriterOptions, type VideoFrame } from './voip/dist/video.js';
+export { createVideoPlayer, VideoPlayer, VideoPlayerStatus, type CreateVideoPlayerOptions, type VideoPlayerState } from './voip/dist/video-player.js';
+export { VideoReceiver, type ReceivedVideoFrame, type VideoReceiverOptions, type VideoSubscribeOptions } from './voip/dist/video-receiver.js';
+export { AnnexBSplitter, joinNalUnits, NalUnitType, nalType, splitAccessUnits, splitNalUnits, spsCodec, type AccessUnit, type AnnexBSplitterOptions } from './voip/dist/annexb.js';
+export { entersState } from './voip/dist/util.js';
+export { FRAME_MS, FRAME_SAMPLES, SAMPLE_RATE } from './voip/dist/audio.js';
+export { createNodeDatachannelDialer } from './voip/dist/relay/node.js';
+export { createBrowserDatachannelDialer } from './voip/dist/relay/browser.js';
+export { createUdpDialer } from './voip/dist/relay/udp.js';
+export type { RelayDialer, RelayEndpoint, RelayChannel, RelayEvents } from './voip/dist/host.js';
+export type { RelayDialerOptions, RelaySendStats } from './voip/dist/relay/connection.js';
+export type { CallManager, IncomingCall } from './voip/dist/manager.js';
+export declare function createCallManager(sock: any, options?: import('./voip/dist/manager.js').CallManagerOptions): Promise<import('./voip/dist/manager.js').CallManager>;
