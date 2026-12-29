@@ -9,7 +9,7 @@
 [![license](https://img.shields.io/badge/license-MIT-111111?style=flat-square)](./LICENSE)
 [![baileys](https://img.shields.io/badge/works%20with-any%20Baileys-111111?style=flat-square)](#recommended-baileys)
 
-[**Install**](#install) &nbsp;·&nbsp; [**Quick start**](#quick-start) &nbsp;·&nbsp; [**Buttons**](#buttons-and-lists) &nbsp;·&nbsp; [**Calls**](#calls) &nbsp;·&nbsp; [**Voice agent**](#voice-agent) &nbsp;·&nbsp; [**Add to your bot**](#add-mooncore-to-your-bot)
+[**Install**](#install) &nbsp;·&nbsp; [**Quick start**](#quick-start) &nbsp;·&nbsp; [**Buttons**](#buttons-and-lists) &nbsp;·&nbsp; [**Calls**](#calls) &nbsp;·&nbsp; [**Voice agent**](#voice-agent) &nbsp;·&nbsp; [**Commands**](#bot-command-menu) &nbsp;·&nbsp; [**Add to your bot**](#add-mooncore-to-your-bot)
 
 </div>
 
@@ -508,6 +508,104 @@ Made by Rabbit Xmd · Mr Rabbit. Don't claim this code.
 | Share a screen | `setScreenShare(id, true)` + `feedLiveVideo` |
 
 Every method and event is in the [Calls](#calls).
+
+## Call links, invites and ring (`mooncore/voip`)
+
+A second call API, based on `baileys-voip` (MIT, see [NOTICE](./src/voip/NOTICE.md)). It adds call links,
+inviting and ringing people, and waiting-room controls. It needs `node-datachannel` for the media relay.
+
+```bash
+npm i node-datachannel
+```
+
+```js
+import { createCallManager } from 'mooncore/voip'
+
+const manager = createCallManager(sock)
+
+const call = await manager.place(jid)                  // { video: true } for video
+await manager.placeGroupCall(groupJid)                 // rings every member
+
+const link = await manager.createCallLink('audio')     // or 'video'
+await manager.previewCallLink(url)                     // look without joining
+await manager.joinCallLink(url)
+
+await call.invite(otherJid)                            // add someone to the call
+await call.ring(otherJid)                              // ring them again
+await call.raiseHand()
+call.react('🔥')
+await call.hangup()
+
+manager.on('incoming', (incoming) => incoming.accept())  // or incoming.reject()
+```
+
+## Bot command menu
+
+Commands of the **Farina XMD** bot, which is built with Mooncore. The command handlers are part of the bot,
+not of this package.
+
+### 📞 Call and media
+
+| Command | What it does |
+| :-- | :-- |
+| `!call number, song` | Voice call with a song |
+| `!vcall number, song` | Video call with a song video |
+| `!cplay song` | Play a song in the call |
+| `!cvideo name/link` | Play a video in the call |
+| `!cq song / list / clear` | Song queue |
+| `!cskip` | Next queued song |
+| `!cstop` | Stop playback |
+| `!cmute / !cunmute` | Mute or unmute the bot |
+
+### 👥 Group call
+
+| Command | What it does |
+| :-- | :-- |
+| `!groupcall [video]` | Start a group call |
+| `!vc call` | Group video call |
+| `!vcon / !vcoff` | Accept calls from this group only |
+| `!autovc on/off` | Auto join group calls |
+| `!cwho` | Who is in the call |
+| `!callinvite number` | Invite to the call |
+| `!hand up/down` | Raise or lower hand |
+| `!cleave` | Leave the call |
+
+### 🔔 Ring
+
+| Command | What it does |
+| :-- | :-- |
+| `!ring number` | Ring once |
+| `!ringtry number` | Ring up to 5 times |
+| `!ringall` | Ring group members once |
+| `!ringstop` | Stop ringing |
+
+### 🔗 Link and join
+
+| Command | What it does |
+| :-- | :-- |
+| `!createclink audio/video` | Create a call link |
+| `!linkinfo link` | Preview a call link |
+| `!joincall link` | Join with a link |
+| `!calls` | Show call IDs |
+| `!joinid ID` | Join a ringing call |
+| `!creject ID` | Decline a call |
+
+### ✨ Reaction
+
+| Command | What it does |
+| :-- | :-- |
+| `!callreact 🔥` | React once in the call |
+| `!callreact loop 🔥😘🌻` | React in a loop |
+| `!callreact off` | Stop the loop |
+
+### 🛡️ Privacy
+
+| Command | What it does |
+| :-- | :-- |
+| `!anticall on/off` | Reject direct calls |
+| `!missed` | Missed call list |
+| `!record on/off/status` | Record with consent |
+| `!record consent` | Give your consent |
 
 ## Voice agent
 
