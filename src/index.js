@@ -16,10 +16,18 @@ export { buildStickerExif, embedWebpExif, extractStickerMetadata } from './Utils
  * Call it once per socket. After a reconnect with a new socket, call `detach()` on the old result and
  * `attachCalls` again on the new socket.
  *
+ * `engine: 'wasm'` runs the calls on baileys-voip instead, which adds call links, invite and ring. It
+ * needs `node-datachannel`. Use one engine per socket.
+ *
  * Throws a clear error, before touching anything, when the socket lacks something the call module needs.
  */
 export const attachCalls = async (sock, options = {}) => {
-    const { adapters, ...rest } = options;
+    const { adapters, engine = 'native', ...rest } = options;
+    if (engine === 'wasm') {
+        const { attachWasmCalls } = await import('./Calls/wasm/attach.js');
+        return attachWasmCalls(sock, rest);
+    }
+    if (engine !== 'native') throw new Error(`mooncore: unknown call engine '${engine}' (use 'native' or 'wasm')`);
     const view = adaptSocket(sock, adapters);
     const report = checkSocket(view);
     if (!report.ok) {

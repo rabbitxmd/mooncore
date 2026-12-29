@@ -618,6 +618,32 @@ and `participants`.
 | `manager` | `incoming`, `missed`, `endedElsewhere`, `groupCallNotice`, `error` |
 | `call` | `stateChange`, `rosterUpdate`, `participantJoin`, `participantLeave`, `handRaised`, `reaction`, `screenShare`, `waitingRoom`, `videoUpgradeRequest`, `peerVideo`, `error` |
 
+### One API for both engines
+
+`attachCalls(sock, { engine: 'wasm' })` runs calls on `baileys-voip` but keeps the `calls.voip` methods and
+`voip_call_*` events, so the voice agent works too. Install `node-datachannel`, and `baileys` must be
+importable under that name. Use **one engine per socket**.
+
+```js
+const calls = await attachCalls(sock, { engine: 'wasm' })
+
+const callId = await calls.voip.startCall({ peerJid: jid })
+await calls.voip.loadAudio(callId, './song.mp3')          // ffmpeg on PATH, or FFMPEG_PATH
+await calls.voip.invite(callId, otherJid)
+
+const link = await calls.voip.createCallLink('audio')
+await calls.voip.joinCallLink(link.url)
+```
+
+| Only with `wasm` | Only with the native engine |
+| :-- | :-- |
+| `invite`, `ring` | `joinCall` |
+| `createCallLink`, `previewCallLink`, `joinCallLink` | `requestParticipantMute` |
+| `setApprovalRequired`, `admit`, `deny` | `feedLiveVideo`, video upgrade request, reject and cancel |
+
+On `wasm`, reactions work on group calls only, `maxConcurrentCalls` is not applied, and
+`calls.voip.getEngineCall(callId)` returns the underlying call for video.
+
 ## Bot command menu
 
 Commands of the **Farina XMD** bot, which is built with Mooncore. The command handlers are part of the bot,

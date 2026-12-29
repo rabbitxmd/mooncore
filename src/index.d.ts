@@ -7,6 +7,8 @@ export type { AttachCallsOptions, BaileysCalls, PinoLike, BaileysSocketLike, Bai
 export interface MooncoreCallOptions extends AttachCallsOptions {
     /** Your own versions of socket functions that your Baileys build names differently. */
     adapters?: SocketAdapters;
+    /** `wasm` runs calls on baileys-voip: adds call links, invite and ring. Default `native`. */
+    engine?: 'native' | 'wasm';
 }
 
 export declare function checkSocket(sock: unknown, adapters?: SocketAdapters): SocketCheck;
