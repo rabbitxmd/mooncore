@@ -136,6 +136,7 @@ export declare class WaCallManager extends EventEmitter {
      * unless it is `joinable`: one participant of a pending group call says nothing of the call.
      * `group_call_ended` ends a group call in any state; the server's ring-out ends our ring only.
      */
+    handleCallReject(node: any, peerJid: string): Promise<void>;
     handleCallTerminate(node: BinaryNode, peerJid?: string): Promise<void>;
     destroy(): void;
     /**

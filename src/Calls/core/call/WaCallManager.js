@@ -543,6 +543,25 @@ export class WaCallManager extends EventEmitter {
         await session.applyCallKey(callKey, transactionId);
     }
     /**
+     * The peer declining a 1:1 call we placed. A reject with a reason (`busy`, `enc`) comes from
+     * one device while the others keep ringing, so it is ignored.
+     */
+    async handleCallReject(node, peerJid) {
+        const nodeInfo = extractNodeInfo(node);
+        const session = nodeInfo?.callId ? this.calls.get(nodeInfo.callId) : undefined;
+        if (!session || nodeInfo.innerNode.attrs?.reason)
+            return;
+        const info = session.info;
+        if (info.isGroupCall ||
+            info.direction !== CallDirection.Outgoing ||
+            info.stateData.state !== CallState.Ringing) {
+            return;
+        }
+        this.logger.debug('peer declined the call', { callId: info.callId, from: peerJid });
+        await session.terminate(EndCallReason.Declined, undefined);
+        await this.release(info.callId);
+    }
+    /**
      * A terminate that finds no call is kept, so the offer still decrypting for it is dropped,
      * unless it is `joinable`: one participant of a pending group call says nothing of the call.
      * `group_call_ended` ends a group call in any state; the server's ring-out ends our ring only.
