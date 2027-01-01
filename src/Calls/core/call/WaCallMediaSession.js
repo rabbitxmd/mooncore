@@ -228,7 +228,33 @@ export class WaCallMediaSession {
             sframeRx: settings.sframeRx
         });
     }
+    /** Brings up a call joined through a link: no `<accept>`, the join itself admitted us. */
+    async enterLinkCall(node) {
+        this.info.applyTransition({ type: 'local_accepted' });
+        this.delegate.emitState(this.info);
+        await this.publishSsrcsAndKeys(this.deriveKeys());
+        await this.syncGroupMedia();
+        this.liveness.startHeartbeat();
+        const relays = this.relays.section();
+        await this.plan.publish(relays ? { relays, accepted: true } : { accepted: true });
+        if (node)
+            await this.runJoinRekey(node);
+    }
+    async runJoinRekey(node) {
+        const roster = readGroupCallRoster(node);
+        if (roster.kind !== 'roster')
+            return;
+        const listed = roster.info.participants;
+        if (!roster.info.rekey && !listed.some((participant) => participant.rekey))
+            return;
+        const transactionId = roster.info.transactionId ?? 0;
+        if (this.rekey.accept(transactionId))
+            await this.rekey.run(transactionId, listed);
+    }
     async acceptCall() {
+        if (this.info.inWaitingRoom) {
+            throw new Error(`Call ${this.info.callId} is still waiting for an admin`);
+        }
         if (!this.info.canAccept) {
             throw new Error(`Call ${this.info.callId} cannot be accepted in state ${this.info.stateData.state}`);
         }
@@ -292,6 +318,9 @@ export class WaCallMediaSession {
         const node = this.buildTerminateStanza(audioDurationMs, wireReason);
         this.delegate.emitEnded(this.info);
         this.delegate.emitState(this.info);
+        // Giving up a waiting room sends nothing: this side never got onto the call.
+        if (this.info.inWaitingRoom)
+            return this.cleanup();
         await this.stanzas.sendLogged(() => node, 'terminate send failed', 'warn');
         this.cleanup();
     }

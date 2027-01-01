@@ -91,6 +91,40 @@ export class WaVoipCoordinator {
     async joinCall(callId) {
         return this.manager.joinCall(callId);
     }
+    /** Creates a reusable call link: `{ token, media, url }`. */
+    async createCallLink(media) {
+        return this.manager.links.create(media);
+    }
+    /** Looks a link up without joining: creator, media, whether admin approval is required. */
+    async previewCallLink(link, media) {
+        return this.manager.links.preview(link, media);
+    }
+    /**
+     * Joins a call through its link (URL or token) and resolves with the call id. When the link
+     * requires approval the call stays `incoming_ringing` with `inWaitingRoom` until an admin
+     * admits this side.
+     */
+    async joinCallLink(link, options) {
+        return this.manager.links.join(link, options);
+    }
+    /** Invites someone into a live call. */
+    async inviteParticipant(callId, jid) {
+        return this.manager.links.invite(callId, jid);
+    }
+    /** Rings a listed, disconnected member of a group call again. */
+    async ringParticipant(callId, jid) {
+        return this.manager.links.ring(callId, jid);
+    }
+    /** Call links: require (or stop requiring) admin approval. Admins only. */
+    async setApprovalRequired(callId, required) {
+        return this.manager.links.setApprovalRequired(callId, required);
+    }
+    async admitWaitingUser(callId, jid) {
+        return this.manager.links.admit(callId, jid);
+    }
+    async denyWaitingUser(callId, jid) {
+        return this.manager.links.deny(callId, jid);
+    }
     /**
      * Preload an audio file (decoded via ffmpeg) as the outbound audio for
      * `callId`, played once the call is active. For an unbounded or live source
@@ -378,6 +412,9 @@ export class WaVoipCoordinator {
         });
         this.manager.on('call_video_upgraded', (call, participantJid) => {
             ctx.emit('voip_call_video_upgraded', { call, participantJid });
+        });
+        this.manager.on('call_waiting_room', (call, room) => {
+            ctx.emit('voip_call_waiting_room', { call, room });
         });
         this.manager.on('call_participants_changed', (call, diff) => {
             ctx.emit('voip_call_participants_changed', { call, diff });

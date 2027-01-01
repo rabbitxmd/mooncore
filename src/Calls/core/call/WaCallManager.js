@@ -23,6 +23,7 @@ import { WaOutOfOrderStanzas } from './WaOutOfOrderStanzas.js';
 const DEFAULT_MAX_CONCURRENT_CALLS = 1;
 /** The `<terminate>` reason of the server taking a member whose media stopped off a group call. */
 const WA_USER_INVISIBLE_REASON = 'user_invisible';
+import { WaCallLinks } from './WaCallLinks.js';
 export class WaCallManager extends EventEmitter {
     deps;
     stores;
@@ -42,6 +43,8 @@ export class WaCallManager extends EventEmitter {
     outOfOrder = new WaOutOfOrderStanzas();
     joinableCalls;
     reporter;
+    links = new WaCallLinks(this);
+    inviteIds = new Set();
     constructor(config) {
         super();
         this.deps = config.deps;
@@ -71,7 +74,7 @@ export class WaCallManager extends EventEmitter {
         if (this.activeCallCount >= this.maxConcurrentCalls) {
             throw new Error(`max concurrent calls reached (${this.maxConcurrentCalls})`);
         }
-        if (options.groupJid)
+        if (options.groupJid || (!options.peerJid && options.participants?.length))
             return this.startGroupCall(options.groupJid, options);
         if (!options.peerJid) {
             throw new Error('startCall needs a peerJid, or a groupJid with its participants');
@@ -440,7 +443,19 @@ export class WaCallManager extends EventEmitter {
         await session.handleCallTransport(node);
     }
     /** An ack refusing our offer ends the call, which frees its slot. */
+    rememberInvite(id) {
+        this.inviteIds.add(id);
+        if (this.inviteIds.size > 64)
+            this.inviteIds.delete(this.inviteIds.values().next().value);
+    }
+    handleCallWaitingRoom(node) {
+        const session = this.resolveSessionFromNode(node);
+        if (session)
+            this.links.handleWaitingRoomUpdate(session, node);
+    }
     async handleCallAck(node) {
+        if (this.inviteIds.has(node.attrs?.id))
+            return;
         const session = this.resolveSessionForOfferAck(node);
         if (!session)
             return;
@@ -509,6 +524,7 @@ export class WaCallManager extends EventEmitter {
         if (!session)
             return;
         await session.handleCallGroupUpdate(node);
+        await this.links.afterGroupUpdate(session);
     }
     /**
      * An `<enc_rekey>`, the only carrier of a group call's key. Decrypted here so a key that
@@ -594,6 +610,11 @@ export class WaCallManager extends EventEmitter {
             return;
         }
         const action = findNodeChild(node, 'terminate');
+        if (session.info.inWaitingRoom) {
+            session.handleCallTerminate(action?.attrs?.reason);
+            await this.release(session.callId);
+            return;
+        }
         if (action && this.isRingOut(session.info, node, action)) {
             await this.endHere(session, EndCallReason.Timeout, 'rung_out');
             return;
@@ -638,6 +659,7 @@ export class WaCallManager extends EventEmitter {
         await this.release(session.callId);
     }
     destroy() {
+        this.links.destroy();
         this.destroyed = true;
         for (const session of this.calls.values()) {
             session.cleanup();
