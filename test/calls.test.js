@@ -111,3 +111,21 @@ test('startCall syncs peer devices, encrypts per device and sends the offer', as
     calls.voip.dispose();
     calls.detach();
 });
+
+test('a peer declining an outgoing call ends it, a one-device busy reject does not', async () => {
+    const { sock, ws, sent } = makeFakeSock();
+    const calls = await attachCalls(sock, { media: { mode: 'remote' } });
+    const callId = await calls.voip.startCall({ peerJid: '922222222222@s.whatsapp.net' });
+    const reject = (id, attrs) => ws.emit('CB:call', {
+        tag: 'call',
+        attrs: { from: PEER, id, t: '1700000000' },
+        content: [{ tag: 'reject', attrs: { 'call-id': callId, 'call-creator': ME, ...attrs } }]
+    });
+    reject('busy-1', { reason: 'busy' });
+    await waitFor(() => sent.find((n) => n.tag === 'ack' && n.attrs.id === 'busy-1'), 'busy ack');
+    assert.ok(calls.voip.getCall(callId), 'still ringing');
+    reject('declined-1', {});
+    await waitFor(() => (calls.voip.getCall(callId) ? undefined : true), 'call released');
+    calls.voip.dispose();
+    calls.detach();
+});

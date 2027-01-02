@@ -36,7 +36,9 @@ export function createBaileysDeps(sock) {
         lowLevelCoordinator: {
             sendNode: async (node) => {
                 await sock.sendNode(node);
-            }
+            },
+            // Resolves with the server's `<ack>` of the stanza's id.
+            query: sock.query ? async (node) => sock.query(node, 20_000) : undefined
         },
         signalDeviceSync: {
             async syncDeviceList(jids) {

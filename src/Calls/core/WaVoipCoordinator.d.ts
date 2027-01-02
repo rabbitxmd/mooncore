@@ -126,6 +126,14 @@ export declare class WaVoipCoordinator {
      * use {@link setExternalAudioMode} + {@link feedLiveAudio} instead. Needs
      * ffmpeg on PATH; throws if the file is missing or ffmpeg is unavailable.
      */
+    createCallLink(media?: 'audio' | 'video'): Promise<{ token: string; media: string; url: string }>;
+    previewCallLink(link: string, media?: 'audio' | 'video'): Promise<{ token: string; media: string; creator: string; creatorPn?: string; approvalRequired: boolean; isAdmin: boolean }>;
+    joinCallLink(link: string, options?: { isVideo?: boolean }): Promise<string>;
+    inviteParticipant(callId: string, jid: string): Promise<void>;
+    ringParticipant(callId: string, jid: string): Promise<void>;
+    setApprovalRequired(callId: string, required: boolean): Promise<void>;
+    admitWaitingUser(callId: string, jid: string): Promise<void>;
+    denyWaitingUser(callId: string, jid: string): Promise<void>;
     loadAudio(callId: string, audioPath: string): Promise<void>;
     /**
      * Mute or unmute the local outbound audio for `callId` and announce it to the peer. A

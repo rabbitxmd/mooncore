@@ -16,6 +16,11 @@ export interface VoipEvents {
      * A participant announced a change of its own microphone state. Fires once per change.
      * On a 1:1 call the same value is kept on `call.stateData.peerAudioMuted`.
      */
+    /** The waiting room of a link call changed, or this side was placed in it. */
+    readonly voip_call_waiting_room: (payload: {
+        readonly call: CallInfo;
+        readonly room: unknown;
+    }) => void;
     readonly voip_call_peer_mute: (payload: {
         readonly call: CallInfo;
         readonly muted: boolean;

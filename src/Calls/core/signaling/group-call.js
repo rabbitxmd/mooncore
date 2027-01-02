@@ -56,7 +56,7 @@ export async function buildGroupOfferStanza(deps, callId, groupJid, participants
         users.push(buildGroupUserNode(entry));
     }
     return {
-        node: callStanza(toCallServerJid(callId), 'offer', callId, callCreator, { 'group-jid': groupJid }, [...buildOfferMediaNodes(isVideo), { tag: 'group_info', attrs: {}, content: users }]),
+        node: callStanza(toCallServerJid(callId), 'offer', callId, callCreator, groupJid ? { 'group-jid': groupJid } : {}, [...buildOfferMediaNodes(isVideo), { tag: 'group_info', attrs: {}, content: users }]),
         participants: listed
     };
 }
