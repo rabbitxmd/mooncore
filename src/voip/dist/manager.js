@@ -1,8 +1,6 @@
 import { EventEmitter } from 'node:events';
-import { createVoipHost, tapCallStanzas } from './baileys-host.js';
 import { Call } from './call.js';
-import { createNodeDatachannelDialer } from './relay/node.js';
-import { forwardEngineLogs, loadEngine } from './wasm.js';
+import { createKitEngine } from './engine.js';
 /** A call ringing on this device. Answer it with `accept()` or decline it with `reject()`. */
 export class IncomingCall {
     manager;
@@ -90,38 +88,26 @@ export class CallManager extends EventEmitter {
     /** Ringing calls an `accept()` is in flight for. */
     accepting = new Set();
     destroyed = false;
-    untap;
     onConnection;
     onCallEvent;
-    queue = Promise.resolve();
     ready;
     /**
-     * @internal Use `createCallManager`. `createEngine` replaces the WASM engine in tests.
+     * @internal Use `createCallManager`. `createEngine` replaces the engine in tests.
      */
     constructor(sock, options = {}, createEngine) {
         super();
         this.sock = sock;
-        const host = createVoipHost(sock, options.dialRelay ?? createNodeDatachannelDialer());
-        const engine = createEngine
-            ? Promise.resolve().then(() => createEngine(host))
-            : loadEngine().then(wasm => {
-                forwardEngineLogs(wasm, sock.logger);
-                return new wasm.VoipEngine(host);
-            });
+        const create = () => createEngine ? createEngine(sock, this) : createKitEngine(sock, this, options.calls);
+        // Built at once where possible, so the engine is listening before the next stanza.
+        let engine;
+        try {
+            engine = Promise.resolve(create());
+        }
+        catch (error) {
+            engine = Promise.reject(error);
+        }
         this.ready = engine.then(created => (this.engine = created));
         this.ready.catch(error => this.reportError(error));
-        // Stanzas are ingested one at a time and in order, like the native client does. The engine's
-        // decision on who acks each stanza goes back to Baileys.
-        this.untap = tapCallStanzas(sock, stanza => {
-            const decision = this.queue.then(() => this.ingest(stanza), () => this.ingest(stanza));
-            // A failure is reported, falls back to Baileys' ack and never blocks the stanzas after it.
-            const settled = decision.catch(error => {
-                this.reportError(error);
-                return 'baileys';
-            });
-            this.queue = settled;
-            return settled;
-        });
         this.onConnection = update => {
             if (update.connection !== 'close')
                 return;
@@ -231,7 +217,6 @@ export class CallManager extends EventEmitter {
     /** Hangs up every call and stops listening to the socket. */
     async destroy() {
         this.destroyed = true;
-        this.untap();
         this.sock.ev.off('connection.update', this.onConnection);
         this.sock.ev.off('call', this.onCallEvent);
         await Promise.allSettled([...this.calls.values()].map(call => call.hangup()));
@@ -257,34 +242,6 @@ export class CallManager extends EventEmitter {
         call.on('ended', () => this.calls.delete(call.id));
         call.refresh();
         return call;
-    }
-    async ingest(stanza) {
-        const engine = await this.ready;
-        const ingested = (await engine.ingest(stanza));
-        const ack = ingested.ack === 'engine' ? 'handled' : 'baileys';
-        if (this.destroyed)
-            return ack;
-        // Notices first, then the stanza's own call, then controls that waited for it. The engine
-        // has decided the ack by now, so a throwing listener is reported without changing it.
-        const noticed = new Set();
-        for (const notice of ingested.notices) {
-            noticed.add(notice.call_id);
-            this.announce(() => this.notice(notice));
-        }
-        const { call } = ingested;
-        if (call)
-            this.announce(() => this.dispatch(call, noticed));
-        for (const control of ingested.controls)
-            this.announce(() => this.dispatch(control, noticed));
-        return ack;
-    }
-    announce(deliver) {
-        try {
-            deliver();
-        }
-        catch (error) {
-            this.reportError(error);
-        }
     }
     notice(notice) {
         this.pending.delete(notice.call_id);

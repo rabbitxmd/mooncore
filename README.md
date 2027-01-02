@@ -145,7 +145,8 @@ must be LIDs. More examples: [`place-call.js`](./examples/place-call.js),
 
 ### Call links and invitations
 
-Use `createCallManager(sock)` for a higher-level API covering call links, invitations, and ringing:
+Use `createCallManager(sock)` for a higher-level API covering call links, invitations, and ringing. It runs on
+the same call engine as `attachCalls`, so use one of the two per socket:
 
 ```js
 import { createCallManager } from 'mooncore'
@@ -160,7 +161,8 @@ await manager.joinCallLink(link.url)
 manager.on('incoming', (incoming) => incoming.accept())
 ```
 
-The manager also supports group calls, call invites, reactions, and waiting rooms.
+The manager also supports group calls, call invites, reactions, and waiting rooms. A group call that drops
+this side is joined again, also after the socket reconnects.
 
 ### Stickers
 

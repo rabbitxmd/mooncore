@@ -1,8 +1,7 @@
 import { EventEmitter } from 'node:events';
 import type { WASocket } from 'baileys';
 import { Call } from './call.js';
-import type { RelayDialer, VoipHost } from './host.js';
-import { type VoipEngine } from './wasm.js';
+import type { RelayDialer } from './host.js';
 import type { CallLink, CallLinkPreview, CallMedia, GroupCallParticipant, GroupCallRoster, WireCall } from './wire.js';
 export interface CallMediaOptions {
     /** Send and receive video from the start. Defaults to false. */
@@ -71,6 +70,8 @@ export interface GroupCallNotice {
     isGroup: boolean;
 }
 export interface CallManagerOptions {
+    /** Options for `attachCalls`, which runs the calls. */
+    calls?: Record<string, unknown>;
     /**
      * Opens the link to WhatsApp's media relay. Defaults to node-datachannel (install it with
      * `npm i node-datachannel`); in a browser pass `createBrowserDatachannelDialer()`.
@@ -103,9 +104,9 @@ export declare class CallManager extends EventEmitter {
     private queue;
     private readonly ready;
     /**
-     * @internal Use `createCallManager`. `createEngine` replaces the WASM engine in tests.
+     * @internal Use `createCallManager`. `createEngine` replaces the engine in tests.
      */
-    constructor(sock: WASocket, options?: CallManagerOptions, createEngine?: (host: VoipHost) => VoipEngine);
+    constructor(sock: WASocket, options?: CallManagerOptions, createEngine?: (sock: WASocket, manager: CallManager) => unknown);
     /** Calls currently set up or in progress, by call id. */
     get active(): ReadonlyMap<string, Call>;
     /** Calls ringing on this device, by call id. */

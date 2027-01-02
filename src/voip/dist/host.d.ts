@@ -1,14 +1,4 @@
-/**
- * Contract between the TypeScript layer and the WASM module built from packages/voip/rust.
- *
- * The WASM module wraps whatsapp-rust's `voip::direct` API (DirectCallHost + call_pcm / accept_pcm /
- * ingest / terminate) and its resident media engine (WacoreVoipMediaBackend::with_host). Everything
- * in this file is implemented in TypeScript and handed to the WASM module as plain JS objects.
- *
- * Nodes cross the boundary as WhatsApp binary-encoded bytes (the same bytes Baileys'
- * `encodeBinaryNode` produces and `decodeBinaryNode` reads, leading flag byte included), so no JSON
- * node shape has to be kept in sync with wacore.
- */
+/** Types of the exported relay dialers. */
 /** A device jid and its encrypted call key, one per device in `<offer>`. */
 export interface HostDeviceKey {
     jid: string;
@@ -24,7 +14,7 @@ export interface HostCallKeys {
 }
 /** How `encryptForDevices` treats a device it cannot key. */
 export type DeviceKeyPolicy = 'skipUnverifiablePrekeys' | 'requireAll';
-/** Implemented on a Baileys socket by `createVoipHost(sock)` (src/baileys-host.ts). */
+/** The host contract of the original package; only the relay types are still used. */
 export interface VoipHost {
     /** Own LID, as a full device jid (`user:device@lid`). */
     ownLid(): string | undefined;
